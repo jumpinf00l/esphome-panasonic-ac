@@ -1,5 +1,6 @@
 #include "esppac.h"
 
+#include "esphome/core/alloc_helpers.h"
 #include "esphome/core/log.h"
 
 namespace esphome {
@@ -364,7 +365,8 @@ void PanasonicAC::set_outside_temperature_offset(int8_t outside_temperature_offs
   this->outside_temperature_offset_ = outside_temperature_offset;
 
   if (this->outside_temperature_sensor_) {
-    ESP_LOGV(TAG, "Corrected outside temperature: %d", this->outside_temperature_sensor_->state + outside_temperature_offset);
+    ESP_LOGV(TAG, "Corrected outside temperature: %.1f",
+             this->outside_temperature_sensor_->state + outside_temperature_offset);
   }
 }
 
@@ -374,7 +376,8 @@ void PanasonicAC::set_current_temperature_offset(int8_t current_temperature_offs
   this->current_temperature_offset_ = current_temperature_offset;
 
   if (this->current_temperature_sensor_) {
-    ESP_LOGV(TAG, "Corrected current temperature: %d", this->current_temperature_sensor_->state + current_temperature_offset);
+    ESP_LOGV(TAG, "Corrected current temperature: %.1f",
+             this->current_temperature_sensor_->state + current_temperature_offset);
   }
 }
 
@@ -549,10 +552,12 @@ void PanasonicAC::set_defrost_sensor(binary_sensor::BinarySensor *defrost_sensor
  */
 
 void PanasonicAC::log_packet(std::vector<uint8_t> data, bool outgoing) {
+  char hex_buf[format_hex_pretty_size(BUFFER_SIZE)];
+  format_hex_pretty_to(hex_buf, sizeof(hex_buf), data.data(), data.size());
   if (outgoing) {
-    ESP_LOGV(TAG, "TX: %s", format_hex_pretty(data).c_str());
+    ESP_LOGV(TAG, "TX: %s", hex_buf);
   } else {
-    ESP_LOGV(TAG, "RX: %s", format_hex_pretty(data).c_str());
+    ESP_LOGV(TAG, "RX: %s", hex_buf);
   }
 }
 
